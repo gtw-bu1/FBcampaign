@@ -107,7 +107,7 @@ async function compareDelivery(pageId, post, token) {
     read(pageId, 'id,name,username,link,is_published'),
     read(`${pageId}/feed`, 'id', 50),
     read(`${pageId}/published_posts`, 'id', 50),
-    read(encodeURIComponent(post.id), 'id,story,parent_id,full_picture,attachments{type,description,title,target,subattachments}'),
+    read(encodeURIComponent(post.id), 'id,application{id,name},story,parent_id,full_picture,attachments{type,description,title,target,subattachments}'),
     read(encodeURIComponent(post.id), 'id,targeting,feed_targeting'),
     photoId ? read(photoId, 'id,name,album,link,published') : null
   ]);
