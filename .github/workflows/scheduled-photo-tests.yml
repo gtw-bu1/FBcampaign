@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ref: ['810514c386e9a010727bd006f3da6b95262016d6', '540f47dfa4b925f375f3c7dfca35ba4a54c6226a']
+        ref: ['dce28a04dd9363b97bf43376e33b435f1a166632', '1a38b763e7fa58104881011c3e719633f734c378']
     steps:
       - uses: actions/checkout@v4
         with:
