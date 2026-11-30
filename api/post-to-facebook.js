@@ -39,8 +39,9 @@ function requestImages(body) {
 export function validatePublishRequest(body, nowSeconds = Math.floor(Date.now() / 1000)) {
   if (!body || typeof body !== 'object') return '請求格式不正確。';
   const { message, imageDataUrl, link, scheduledPublishTime } = body;
-  if (typeof message !== 'string' || !message.trim()) return '貼文內容不可為空。';
-  if (message.length > MAX_MESSAGE_CHARS) return `貼文內容過長(上限 ${MAX_MESSAGE_CHARS} 字)。`;
+  const linkOnly = link !== undefined && imageDataUrl === undefined && body.imageDataUrls === undefined;
+  if ((message !== undefined && typeof message !== 'string') || (!message?.trim() && !linkOnly)) return '貼文內容不可為空。';
+  if (message?.length > MAX_MESSAGE_CHARS) return `貼文內容過長(上限 ${MAX_MESSAGE_CHARS} 字)。`;
   if (body.imageDataUrls !== undefined && (imageDataUrl !== undefined || !Array.isArray(body.imageDataUrls) || !body.imageDataUrls.length)) {
     return '請提供單張圖片或非空的圖片清單。';
   }
@@ -192,7 +193,7 @@ export default async function handler(req, res) {
 
   const { message, link, scheduledPublishTime } = body;
   const images = requestImages(body);
-  const photoMessage = link && !message.includes(link) ? message + '\n\n' + link : message;
+  const photoMessage = link && !message?.includes(link) ? message + '\n\n' + link : message;
   const scheduled = Number.isInteger(scheduledPublishTime);
 
   if (images.length && scheduled) {
@@ -218,7 +219,7 @@ export default async function handler(req, res) {
     if (images.length) {
       result = await publishPhotoFeed(pageId, token, photoMessage, images);
     } else {
-      const json = { message, ...(link ? { link } : {}) };
+      const json = { ...(message?.trim() ? { message } : {}), ...(link ? { link } : {}) };
       if (scheduled) { json.published = false; json.scheduled_publish_time = scheduledPublishTime; }
       result = await graph(`${pageId}/feed`, { token, json });
     }
