@@ -252,3 +252,21 @@ test('所有圖片須在第一個上傳前通過驗證', () => {
     assert.ok(validatePublishRequest({message:'test',...fields}, NOW));
   }
 });
+
+for (const mode of ['text', 'link', 'scheduled']) {
+  test('無圖貼文直接走 /feed：' + mode, async t => {
+    const calls = mockPhotoApi(t, path => path.endsWith('/feed')
+      ? Response.json({ id: '55555_99999' }) : Response.json({}));
+    const link = 'https://example.com/campaign';
+    const at = Math.floor(Date.now() / 1000) + 3600;
+    const fields = mode === 'link' ? { message: undefined, link }
+      : mode === 'scheduled' ? { scheduledPublishTime: at } : {};
+    const res = await submitPhoto(fields);
+    assert.equal(res.code, 200);
+    const writes = calls.filter(call => call.options.method === 'POST');
+    assert.deepEqual(writes.map(call => call.path), ['/v27.0/55555/feed']);
+    const expected = mode === 'link' ? { link } : { message: '活動文案' };
+    if (mode === 'scheduled') Object.assign(expected, { published: false, scheduled_publish_time: at });
+    assert.deepEqual(JSON.parse(writes[0].options.body), expected);
+  });
+}
