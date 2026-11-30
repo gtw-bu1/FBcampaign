@@ -43,7 +43,7 @@ export function readVisibility(post) {
         + '照片本身存在,但粉專動態上不會像一般貼文那樣出現,訪客幾乎不會看到。'
     };
   }
-  return { visible: true, why: '已公開發布,訪客應該看得到。' };
+  return { visible: null, why: 'Facebook 回報已公開；粉專動態呈現需以畫面確認。' };
 }
 
 export default async function handler(req, res) {
@@ -78,9 +78,43 @@ export default async function handler(req, res) {
     if (!response.ok) {
       return res.status(502).json({ error: `讀不到這則貼文:${payload?.error?.message || `HTTP ${response.status}`}` });
     }
-    return res.status(200).json({ ok: true, post: payload, ...readVisibility(payload) });
+    const compare = req.query?.compare === '1';
+    const delivery = compare ? await compareDelivery(pageId, payload, token) : undefined;
+    return res.status(200).json({ ok: true, post: payload, ...readVisibility(payload), delivery });
   } catch (error) {
     const msg = error?.name === 'TimeoutError' ? 'Facebook 回應超時,請重試。' : (error?.message || '查詢失敗。');
     return res.status(502).json({ error: msg });
   }
+}
+
+async function compareDelivery(pageId, post, token) {
+  async function read(path, fields, limit) {
+    try {
+      const params = new URLSearchParams({ fields });
+      if (limit) params.set('limit', String(limit));
+      const response = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${path}?${params}`, {
+        headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(12000)
+      });
+      const result = await response.json();
+      return response.ok ? { ok: true, result } : { ok: false, code: result?.error?.code, status: response.status };
+    } catch {
+      return { ok: false };
+    }
+  }
+  const attach = post.attachments?.data?.[0]?.url;
+  const photoId = /[?&]fbid=(\d+)/.exec(attach || '')?.[1];
+  const [page, feed, published, expandedPost, distribution, photo] = await Promise.all([
+    read(pageId, 'id,name,username,link,is_published'),
+    read(`${pageId}/feed`, 'id', 50),
+    read(`${pageId}/published_posts`, 'id', 50),
+    read(encodeURIComponent(post.id), 'id,story,parent_id,full_picture,attachments{type,description,title,target,subattachments}'),
+    read(encodeURIComponent(post.id), 'id,targeting,feed_targeting'),
+    photoId ? read(photoId, 'id,name,album,link,published') : null
+  ]);
+  function membership(edge) {
+    if (!edge.ok) return edge;
+    const rows = edge.result.data || [];
+    return { found: rows.some(row => row.id === post.id), checked: rows.length };
+  }
+  return { page, feed: membership(feed), publishedPosts: membership(published), expandedPost, distribution, photo };
 }
