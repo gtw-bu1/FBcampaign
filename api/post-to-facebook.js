@@ -150,9 +150,8 @@ export async function publishPhotoFeed(pageId, token, message, images, scheduled
     attachedMedia.push({ media_fbid: String(photo.id) });
   }
 
-  const json = { message, attached_media: attachedMedia };
+  const json = { message, attached_media: attachedMedia, published: !scheduledPublishTime };
   if (scheduledPublishTime) {
-    json.published = false;
     json.scheduled_publish_time = scheduledPublishTime;
     json.unpublished_content_type = 'SCHEDULED';
   }

@@ -1,5 +1,8 @@
 // Add a dated entry for every new production deployment. Earlier work is grouped by day from GitHub commits.
 export const releases = [
+  {version:'1.12.8',date:'2026-11-30',items:[
+    '立刻發布圖文時明確要求 Facebook 公開貼文，以便核對粉專動態。'
+  ]},
   {version:'1.12.7',date:'2026-11-27',items:[
     '圖文立刻發布改成先上傳未公開圖片，再建立一則包含文案和全部圖片的動態貼文。可在主海報後面附加 JPEG 或 PNG。'
   ]},

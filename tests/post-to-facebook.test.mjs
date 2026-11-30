@@ -229,7 +229,7 @@ for (const images of [[PNG], [JPG, PNG]]) {
       assert.deepEqual(Buffer.from(await form.get('source').arrayBuffer()), decodeDataUrl(image).bytes);
     }
     assert.deepEqual(JSON.parse(calls[images.length].options.body), {
-      message:'活動文案', attached_media: images.map((_,i)=>({media_fbid:'photo'+(i+1)}))
+      message:'活動文案', published: true, attached_media: images.map((_,i)=>({media_fbid:'photo'+(i+1)}))
     });
   });
 }
