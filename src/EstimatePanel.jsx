@@ -48,7 +48,7 @@ function itemOptions(base) {
     }));
 }
 
-export default function EstimatePanel({ activity = {}, copy = '', embedded = false }) {
+export default function EstimatePanel({ activity = {}, copy = '', embedded = false, onEstimate }) {
   // 預估的文字來源:優先用 AI 生成的文案,沒有就用左邊填的活動欄位拼起來
   const fallbackText = useMemo(() => [
     activity.name, activity.time, activity.rewards, activity.conditions
@@ -164,6 +164,10 @@ export default function EstimatePanel({ activity = {}, copy = '', embedded = fal
       base
     });
   }, [view, season, base, text]);
+
+  useEffect(() => {
+    onEstimate?.(result && result.ok ? result : null);
+  }, [result, onEstimate]);
 
   const duration = durationDays(view.start, view.end);
   const set = (key, value) => setOver((cur) => ({ ...cur, [key]: value }));
