@@ -1,5 +1,6 @@
 // Add a dated entry for every new production deployment. Earlier work is grouped by day from GitHub commits.
 export const releases = [
+  {version:'1.12.11',date:'2026-12-01',items:['新增文案＋既有素材，可單獨生成文案，選取 MP4 影片或 JPG、PNG 原圖後立即發布。']},
   {version:'1.12.10',date:'2026-12-01',items:['文案、海報與角色服裝比對分步執行。在同一頁重試可接續已完成的進度。']},
   {version:'1.12.9',date:'2026-12-01',items:[
     '新增「活動歷程」分頁：自動記錄透過小工具發布的貼文、發布方式、貼文連結與預估留言區間。',

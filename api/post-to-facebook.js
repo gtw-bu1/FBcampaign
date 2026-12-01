@@ -1,3 +1,4 @@
+import { uploadVideoPhase } from './_manual-video.mjs';
 // 一鍵發布到 Facebook 粉絲專頁
 //
 // 只能發粉絲專頁。個人頁面發文的 publish_actions 權限 Meta 已於 2018-04-24 移除,
@@ -185,6 +186,10 @@ export default async function handler(req, res) {
     ? (() => { try { return JSON.parse(req.body); } catch { return null; } })()
     : req.body;
 
+  if (body?.videoPhase) {
+    try { return res.status(200).json(await uploadVideoPhase(body,pageId,rawToken)); }
+    catch (error) { return res.status(400).json({error:error.message}); }
+  }
   const problem = validatePublishRequest(body);
   if (problem) return res.status(400).json({ error: problem });
 
