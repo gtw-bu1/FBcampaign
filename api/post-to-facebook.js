@@ -18,6 +18,8 @@
 import { gate } from './_auth.mjs';
 import { resolvePageToken } from './_pagetoken.mjs';
 
+import { enqueuePhoto, queueConfigured } from './_photo-queue.mjs';
+
 const GRAPH_VERSION = 'v27.0';
 const MAX_MESSAGE_CHARS = 20000;
 const MAX_IMAGE_BASE64_CHARS = 8_000_000;   // 約 6MB 原始檔
@@ -59,8 +61,8 @@ export function validatePublishRequest(body, nowSeconds = Math.floor(Date.now() 
   if (scheduledPublishTime !== undefined) {
     if (!Number.isInteger(scheduledPublishTime)) return '排程時間必須是 UNIX 秒數整數。';
     const { min, max } = scheduleWindow(nowSeconds);
-    if (scheduledPublishTime < min) return '排程時間必須至少在 10 分鐘之後(Facebook 的規定)。';
-    if (scheduledPublishTime > max) return '排程時間不能超過 30 天之後(Facebook 的規定)。';
+    if (scheduledPublishTime < min) return '排程時間必須至少在 10 分鐘之後。';
+    if (scheduledPublishTime > max) return '排程時間不能超過 30 天之後。';
   }
   return '';
 }
@@ -193,6 +195,16 @@ export default async function handler(req, res) {
   const photoMessage = link && !message?.includes(link) ? message + '\n\n' + link : message;
   const scheduled = Number.isInteger(scheduledPublishTime);
 
+  if (images.length && scheduled) {
+    if (!queueConfigured()) return res.status(503).json({ error: '圖文排程尚未啟用，這則沒有送出。可使用立刻發布。' });
+    try {
+      const jobId = await enqueuePhoto(pageId, photoMessage, images, scheduledPublishTime);
+      return res.status(200).json({ ok: true, scheduled: true, jobId, postId: '', permalink: '', message: '已加入工具排程。' });
+    } catch {
+      return res.status(503).json({ error: '無法確認排程結果，請先重新查詢排程清單。' });
+    }
+  }
+
   // 排程貼文必須以粉專身分發布,所以一律先把權杖解析成粉專權杖。
   let token;
   try {
@@ -204,7 +216,7 @@ export default async function handler(req, res) {
   try {
     let result;
     if (images.length) {
-      result = await publishPhotoFeed(pageId, token, photoMessage, images, scheduledPublishTime);
+      result = await publishPhotoFeed(pageId, token, photoMessage, images);
     } else {
       const json = { ...(message?.trim() ? { message } : {}), ...(link ? { link } : {}) };
       if (scheduled) { json.published = false; json.scheduled_publish_time = scheduledPublishTime; }
