@@ -1,5 +1,10 @@
 // Add a dated entry for every new production deployment. Earlier work is grouped by day from GitHub commits.
 export const releases = [
+  {version:'1.12.9',date:'2026-12-01',items:[
+    '新增「活動歷程」分頁：自動記錄透過小工具發布的貼文、發布方式、貼文連結與預估留言區間。',
+    '可從活動歷程向 Facebook 更新實際留言、心情、分享、互動與觸及數字，直接比較預估和最後成效。',
+    '活動歷程存在目前瀏覽器，不會把使用密碼、權杖或圖片素材寫入歷程。'
+  ]},
   {version:'1.12.8',date:'2026-11-30',items:[
     '立刻發布圖文時明確要求 Facebook 公開貼文，以便核對粉專動態。'
   ]},
