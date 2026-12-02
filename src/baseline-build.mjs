@@ -55,6 +55,7 @@ export function buildBaseline(posts = [], { aliases = BUILTIN_ALIASES, generated
     .map((r) => ({ date: r.date, title: r.title }));
 
   const activities = rows.map((r) => ({
+    id: r.id,
     date: r.date,
     type: r.commentDriven ? '留言互動型' : '非留言型',
     difficulty: r.difficulty || '',

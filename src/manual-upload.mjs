@@ -1,4 +1,5 @@
-export async function uploadOriginalVideo(file, message, send, progress) {
+// scheduledPublishTime:UNIX 秒數;不給就立即發布。
+export async function uploadOriginalVideo(file, message, send, progress, scheduledPublishTime, nowMs = () => Date.now()) {
   const status = await send({videoPhase:'start',size:file.size});
   if (!status.session || !status.videoId) throw Error('Facebook 未建立影片上傳。');
   let range = status;
@@ -13,11 +14,17 @@ export async function uploadOriginalVideo(file, message, send, progress) {
     sent=end;
   }
   if (Number(range.start)!==sent || Number(range.end)!==sent) throw Error('Facebook 尚未收齊影片。');
+  const scheduled = Number.isInteger(scheduledPublishTime);
+  // 大影片可能傳很久,送出前再檢一次,避免排程時間已經不到 10 分鐘被 Facebook 拒絕。
+  if (scheduled && scheduledPublishTime < Math.floor(nowMs()/1000) + 600) {
+    throw Error('影片上傳花了比較久，排程時間已不到 10 分鐘，影片尚未送出。請把時間往後調再送一次。');
+  }
   try {
-    const result = await send({videoPhase:'finish',session:status.session,message});
+    const result = await send({videoPhase:'finish',session:status.session,message,...(scheduled?{scheduledPublishTime}:{})});
     if (!result.success) throw Error();
-  } catch { throw Error('影片發布結果尚未確認，請先到粉專查看，避免重複發布。'); }
-  return {postId:status.videoId,permalink:'https://www.facebook.com/watch/?v='+encodeURIComponent(status.videoId)};
+  } catch { throw Error(scheduled?'影片排程結果尚未確認，請先按「向 Facebook 查詢」看排程佇列，避免重複排程。':'影片發布結果尚未確認，請先到粉專查看，避免重複發布。'); }
+  // 排程的影片還沒公開,watch 網址打不開,不給。
+  return {postId:status.videoId,scheduled,permalink:scheduled?'':'https://www.facebook.com/watch/?v='+encodeURIComponent(status.videoId)};
 }
 export function readFile(file) {
   return new Promise((resolve,reject)=>{

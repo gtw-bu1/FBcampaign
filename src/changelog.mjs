@@ -1,5 +1,9 @@
 // Add a dated entry for every new production deployment. Earlier work is grouped by day from GitHub commits.
 export const releases = [
+  {version:'1.12.12',date:'2026-12-02',items:[
+    '文案＋既有素材可以排程發布：勾選「排程發布」並選時間（10 分鐘後到 30 天內），MP4 影片和 JPG、PNG 圖片都適用。送出後頁面下方的排程佇列會直接向 Facebook 查詢結果。',
+    '活動歷程按「更新實際成效」時，會一併用粉專最新貼文重算預估基準，完成後顯示「成效已更新並納入未來預估的參考依據」，並列出活動歷程中有幾則列入參考。'
+  ]},
   {version:'1.12.11',date:'2026-12-01',items:['新增文案＋既有素材，可單獨生成文案，選取 MP4 影片或 JPG、PNG 原圖後立即發布。']},
   {version:'1.12.10',date:'2026-12-01',items:['文案、海報與角色服裝比對分步執行。在同一頁重試可接續已完成的進度。']},
   {version:'1.12.9',date:'2026-12-01',items:[
