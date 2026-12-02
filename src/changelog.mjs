@@ -1,5 +1,8 @@
 // Add a dated entry for every new production deployment. Earlier work is grouped by day from GitHub commits.
 export const releases = [
+  {version:'1.12.13',date:'2026-12-02',items:[
+    '修正文案＋既有素材上傳較大的 MP4 影片時出現「Facebook 要求的單段超過本站上傳上限」：改成把影片切成 3 MB 的小段依序傳給 Facebook，不再直接擋下。若 Facebook 不接受小段，會在送出貼文前停下並說明，粉專上不會留下半套貼文。'
+  ]},
   {version:'1.12.12',date:'2026-12-02',items:[
     '文案＋既有素材可以排程發布：勾選「排程發布」並選時間（10 分鐘後到 30 天內），MP4 影片和 JPG、PNG 圖片都適用。送出後頁面下方的排程佇列會直接向 Facebook 查詢結果。',
     '活動歷程按「更新實際成效」時，會一併用粉專最新貼文重算預估基準，完成後顯示「成效已更新並納入未來預估的參考依據」，並列出活動歷程中有幾則列入參考。'
